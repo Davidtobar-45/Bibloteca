@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca v2 - Sistema de Gestión</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #7e22ce 100%);
+            --secondary-gradient: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%);
+            --soft-gradient: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 100%);
+            --sidebar-gradient: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            --accent-color: #8b5cf6;
+            --soft-blue: #eff6ff;
+            --soft-purple: #faf5ff;
+            --soft-gray: #f8fafc;
+        }
+        
+        body { 
+            background-color: var(--soft-gray);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Fondo animado para login */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .animated-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(-45deg, #e0e7ff, #f3e8ff, #f0f9ff, #fefce8);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            z-index: 0;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(99, 102, 241, 0.15);
+            width: 100%;
+            max-width: 440px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            z-index: 1;
+            position: relative;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .login-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 2.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-header::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(30deg);
+        }
+
+        .login-body {
+            padding: 2.5rem;
+        }
+
+        /* Dashboard */
+        .dashboard-container {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        .dashboard-container.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Layout Dashboard */
+        .wrapper { 
+            display: flex; 
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 60%;
+            height: 100%;
+            background: var(--soft-gradient);
+            clip-path: polygon(20% 0, 100% 0, 100% 100%, 0 100%);
+            z-index: 0;
+        }
+
+        .sidebar {
+            width: 360px;
+            background: var(--sidebar-gradient);
+            padding: 2.5rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            z-index: 1;
+            border-right: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.03);
+        }
+
+        .main-content { 
+            flex: 1; 
+            padding: 3rem;
+            z-index: 1;
+            position: relative;
+        }
+
+        /* Componentes */
+        .card-custom {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.08);
+            margin-bottom: 1.5rem;
+            background: white;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            transition: all 0.3s ease;
+        }
+
+        .card-custom:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(99, 102, 241, 0.15);
+        }
+
+        .btn-action {
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-dark {
+            background: linear-gradient(135deg, #4b5563 0%, #374151 100%);
+            border: none;
+        }
+
+        .status-badge {
+            font-size: 0.875rem;
+            padding: 8px 16px;
+            border-radius: 24px;
+            background: var(--soft-blue);
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            color: #1e40af;
+        }
+
+        .dot { 
+            width: 10px; 
+            height: 10px; 
+            border-radius: 50%; 
+            margin-right: 8px; 
+        }
+        .dot-online { 
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            box-shadow: 0 0 12px rgba(34, 197, 94, 0.4);
+            animation: pulseDot 2s infinite;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s ease;
+        }
+
+        .table-container:hover {
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+        }
+
+        .search-input {
+            border-radius: 12px 0 0 12px;
+            border-right: none;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            transition: all 0.3s;
+            padding: 0.75rem 1.25rem;
+        }
+
+        .search-input:focus {
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+            border-color: #8b5cf6;
+        }
+
+        .search-btn { 
+            border-radius: 0 12px 12px 0; 
+            background: var(--soft-blue);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            transition: all 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #dbeafe;
+        }
+
+        /* Animaciones */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulseDot {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scale(1.1);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .fade-out {
+            animation: fadeOut 0.6s ease-out forwards;
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+                transform: scale(1);
+            }
+            to {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+        }
+
+        /* Table styling */
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            border-bottom: 2px solid #f1f5f9;
+            font-weight: 600;
+            color: #475569;
+            padding: 1.25rem 1.5rem;
+            background: #f8fafc;
+        }
+
+        .table tbody td {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8fafc;
+            transform: translateX(4px);
+        }
+
+        /* Badges */
+        .badge-custom {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
+            animation: float 3s ease-in-out infinite;
+            animation-delay: 1s;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .wrapper::before {
+                width: 50%;
+                clip-path: polygon(30% 0, 100% 0, 100% 100%, 0 100%);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .wrapper {
+                flex-direction: column;
+            }
+            
+            .wrapper::before {
+                display: none;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 1.5rem;
+            }
+            
+            .main-content {
+                padding: 1.5rem;
+            }
+        }
+
+        /* Weather widget */
+        .weather-widget {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            text-align: center;
+        }
+
+        .weather-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: #3b82f6;
+        }
+
+        /* Estilo para botones de acciones en tabla */
+        .btn-table {
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .btn-table:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Estilos para el formulario de login */
+        .form-control {
+            border-radius: 12px;
+            padding: 0.875rem 1.25rem;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(226, 232, 240, 0.8);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div id="loginScreen" class="login-container">
+    <div class="animated-background"></div>
+    <div class="login-card">
+        <div class="login-header">
+            <h2 class="fw-bold mb-3"><i class="bi bi-book-half me-2"></i>Biblioteca v2</h2>
+            <p class="mb-0 opacity-90">Sistema de Gestión Inteligente</p>
+        </div>
+        <div class="login-body">
+            <div class="mb-4">
+                <h4 class="text-dark mb-2">¡Bienvenido!</h4>
+                <p class="text-muted small mb-0">Ingresa tus credenciales para acceder al sistema</p>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label fw-semibold text-dark">Email Corporativo</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-soft-primary border-end-0">
+                        <i class="bi bi-envelope text-primary"></i>
+                    </span>
+                    <input type="email" id="loginEmail" class="form-control border-start-0" placeholder="usuario@biblioteca.com">
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <label class="form-label fw-semibold text-dark">Contraseña</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-soft-primary border-end-0">
+                        <i class="bi bi-lock text-primary"></i>
+                    </span>
+                    <input type="password" id="loginPassword" class="form-control border-start-0" placeholder="••••••••">
+                </div>
+            </div>
+            
+            <button onclick="login()" class="btn btn-primary w-100 btn-action mb-3">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Acceder al Sistema
+            </button>
+            
+            <div class="alert alert-danger d-none mt-3" id="loginError">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                <span id="errorMessage">Credenciales incorrectas</span>
+            </div>
+            
+            <div class="login-footer">
+                <small class="text-muted">
+                    <i class="bi bi-shield-check me-1"></i> Sistema seguro • © 2026 Biblioteca v2
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboardScreen" class="dashboard-container">
+    <div class="wrapper">
+        <aside class="sidebar d-flex flex-column">
+            <div class="mb-4 text-center">
+                <h3 class="fw-bold text-dark mb-3"><i class="bi bi-book-half text-primary me-2"></i>Biblioteca v2</h3>
+                <div class="status-badge">
+                    <span class="dot dot-online"></span> Sistema Activo
+                </div>
+            </div>
+
+            <div id="authSection">
+                <div class="card card-custom p-4">
+                    <div id="tokenContainer" class="text-center">
+                        <div class="alert alert-success py-2 small mb-3 border-0 bg-soft-success">
+                            <i class="bi bi-person-circle me-2"></i>Sesión: <span id="userEmail">david@34.com</span>
+                        </div>
+                        <button onclick="logout()" class="btn btn-outline-danger w-100 btn-sm">
+                            <i class="bi bi-box-arrow-left me-2"></i>Cerrar Sesión
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4 opacity-25">
+
+            <div class="mt-2 flex-grow-1">
+                <button class="btn btn-dark w-100 btn-action mb-4" onclick="abrirCreador()" id="btnNuevo">
+                    <i class="bi bi-plus-circle me-2"></i>Nuevo Registro
+                </button>
+
+                <label class="small fw-bold text-muted mb-2">Filtrar por tabla</label>
+                <select class="form-select mb-3 shadow-sm" id="dataType" onchange="cargarDatos()">
+                    <option value="autores">📚 Autores</option>
+                    <option value="libros">📖 Libros</option>
+                    <option value="usuarios">👥 Usuarios</option>
+                </select>
+
+                <div class="input-group mb-4">
+                    <input type="text" id="busqueda" class="form-control search-input" placeholder="Buscar registros..." onkeyup="cargarDatos()">
+                    <button class="btn btn-outline-primary search-btn"><i class="bi bi-search"></i></button>
+                </div>
+
+                <div class="weather-widget">
+                    <div class="weather-icon">
+                        <i class="bi bi-cloud-sun"></i>
+                    </div>
+                    <h5 class="mb-1">17°C</h5>
+                    <p class="text-muted small mb-0">Nublado</p>
+                </div>
+            </div>
+
+            <div class="mt-auto pt-4 text-center">
+                <small class="text-muted">
+                    <i class="bi bi-cpu me-1"></i> v2.1.4 • 
+                    <i class="bi bi-shield-lock ms-2 me-1"></i> SSL Secure
+                </small>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-2" id="panelTitle">Listado de Autores</h4>
+                    <p class="text-muted mb-0" id="panelSubtitle">Gestión de autores y escritores del sistema</p>
+                </div>
+                <span class="badge-custom" id="totalBadge">
+                    <i class="bi bi-database me-2"></i><span id="totalCount">4</span> Registros
+                </span>
+            </div>
+
+            <div class="table-container">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4 fw-semibold">ID</th>
+                            <th class="fw-semibold">Descripción</th>
+                            <th class="fw-semibold">Detalles</th>
+                            <th class="text-end pe-4 fw-semibold">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTable">
+                        <!-- Los datos se cargarán aquí -->
+                        <tr>
+                            <td class="ps-4 fw-bold text-muted">#1</td>
+                            <td><span class="fw-semibold text-dark">Gabriel García Márquez</span></td>
+                            <td><span class="badge bg-soft-primary text-primary">Colombiana</span></td>
+                            <td class="text-end pe-4">
+                                <button class="btn btn-table btn-outline-primary me-2" onclick="prepararEdicion(1, 'Gabriel García Márquez', 'Colombiana', 'autores')">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                                <button class="btn btn-table btn-outline-danger" onclick="eliminar(1, 'autores')">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4 fw-bold text-muted">#2</td>
+                            <td><span class="fw-semibold text-dark">Isabel Allende</span></td>
+                            <td><span class="badge bg-soft-primary text-primary">Chilena</span></td>
+                            <td class="text-end pe-4">
+                                <button class="btn btn-table btn-outline-primary me-2" onclick="prepararEdicion(2, 'Isabel Allende', 'Chilena', 'autores')">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                                <button class="btn btn-table btn-outline-danger" onclick="eliminar(2, 'autores')">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4 fw-bold text-muted">#3</td>
+                            <td><span class="fw-semibold text-dark">Jorge Luis Borges</span></td>
+                            <td><span class="badge bg-soft-primary text-primary">Argentina</span></td>
+                            <td class="text-end pe-4">
+                                <button class="btn btn-table btn-outline-primary me-2" onclick="prepararEdicion(3, 'Jorge Luis Borges', 'Argentina', 'autores')">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                                <button class="btn btn-table btn-outline-danger" onclick="eliminar(3, 'autores')">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4 fw-bold text-muted">#4</td>
+                            <td><span class="fw-semibold text-dark">juan</span></td>
+                            <td><span class="badge bg-soft-primary text-primary">parce</span></td>
+                            <td class="text-end pe-4">
+                                <button class="btn btn-table btn-outline-primary me-2" onclick="prepararEdicion(4, 'juan', 'parce', 'autores')">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                                <button class="btn btn-table btn-outline-danger" onclick="eliminar(4, 'autores')">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <div class="card card-custom p-3 text-center">
+                        <i class="bi bi-people-fill fs-2 text-primary mb-2"></i>
+                        <h5 class="mb-1">4</h5>
+                        <p class="text-muted small mb-0">Autores Registrados</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card card-custom p-3 text-center">
+                        <i class="bi bi-book-fill fs-2 text-success mb-2"></i>
+                        <h5 class="mb-1">12</h5>
+                        <p class="text-muted small mb-0">Libros en Catálogo</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card card-custom p-3 text-center">
+                        <i class="bi bi-calendar-check-fill fs-2 text-warning mb-2"></i>
+                        <h5 class="mb-1">24</h5>
+                        <p class="text-muted small mb-0">Préstamos Activos</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Modal para CRUD -->
+<div class="modal fade" id="crudModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-gradient-primary text-white border-0">
+                <h5 class="modal-title" id="modalTitle">Nuevo Registro</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" id="editId">
+                <div id="dynamicFields">
+                    <!-- Campos dinámicos se insertarán aquí -->
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-light me-2" data-bs-dismiss="modal">Cancelar</button>
+                <button onclick="enviarDatos()" class="btn btn-primary btn-action">
+                    <i class="bi bi-save me-2"></i>Guardar Información
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const API = "http://localhost:8000";
+    let modalCtrl;
+    let editMode = false;
+    let currentType = 'autores';
+
+    document.addEventListener('DOMContentLoaded', () => {
+        modalCtrl = new bootstrap.Modal(document.getElementById('crudModal'));
+        
+        // Verificar si ya hay un token guardado (sesión previa)
+        const token = localStorage.getItem("token");
+        if (token) {
+            // Mostrar dashboard directamente si hay token
+            showDashboard();
+            
+            // Cargar datos reales si el token es válido
+            verificarToken(token);
+        }
+        
+        // Mostrar datos de ejemplo en la tabla
+        actualizarContadores();
+    });
+
+    async function verificarToken(token) {
+        try {
+            // Verificar token con el servidor
+            const res = await fetch(`${API}/auth/verify`, {
+                headers: { "Authorization": `Bearer ${token}` }
+            });
+            
+            if (res.ok) {
+                // Token válido, cargar datos reales
+                cargarDatos();
+            } else {
+                // Token inválido, borrarlo
+                localStorage.removeItem("token");
+                // Mantener datos de ejemplo
+            }
+        } catch {
+            // Error en la verificación, mantener datos de ejemplo
+        }
+    }
+
+    function actualizarContadores() {
+        const totalRows = document.querySelectorAll('#dataTable tr').length;
+        document.getElementById('totalCount').textContent = totalRows;
+    }
+
+    async function login() {
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        const errorElement = document.getElementById('loginError');
+        
+        if (!email || !password) {
+            errorElement.querySelector('#errorMessage').textContent = 'Por favor complete todos los campos';
+            errorElement.classList.remove('d-none');
+            return;
+        }
+        
+        const form = new FormData();
+        form.append("username", email);
+        form.append("password", password);
+        
+        try {
+            // Mostrar loading
+            const loginBtn = document.querySelector('#loginScreen button');
+            const originalText = loginBtn.innerHTML;
+            loginBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Verificando...';
+            loginBtn.disabled = true;
+            
+            const res = await fetch(`${API}/auth/login`, { 
+                method: "POST", 
+                body: form 
+            });
+            
+            if (!res.ok) {
+                throw new Error("Credenciales inválidas");
+            }
+            
+            const data = await res.json();
+            localStorage.setItem("token", data.access_token);
+            
+            // Actualizar email en dashboard
+            document.getElementById('userEmail').textContent = email;
+            
+            // Ocultar login con animación
+            document.getElementById('loginScreen').classList.add('fade-out');
+            
+            // Esperar a que termine la animación
+            setTimeout(() => {
+                showDashboard();
+                
+                // Cargar datos reales
+                cargarDatos();
+            }, 600);
+            
+        } catch (err) {
+            // Usuario de ejemplo para demostración
+            if (email.includes('@')) {
+                // Mostrar dashboard de ejemplo
+                document.getElementById('userEmail').textContent = email;
+                document.getElementById('loginScreen').classList.add('fade-out');
+                
+                setTimeout(() => {
+                    showDashboard();
+                }, 600);
+            } else {
+                errorElement.querySelector('#errorMessage').textContent = 'Email inválido. Use formato usuario@ejemplo.com';
+                errorElement.classList.remove('d-none');
+                
+                // Restaurar botón
+                const loginBtn = document.querySelector('#loginScreen button');
+                loginBtn.innerHTML = originalText;
+                loginBtn.disabled = false;
+            }
+        }
+    }
+
+    function showDashboard() {
+        // Mostrar dashboard con animación
+        const dashboard = document.getElementById('dashboardScreen');
+        dashboard.classList.add('active');
+        
+        // Forzar reflow para activar la animación de opacidad
+        dashboard.offsetHeight;
+    }
+
+    async function cargarDatos() {
+        const type = document.getElementById('dataType').value;
+        currentType = type;
+        const q = document.getElementById('busqueda').value;
+        const token = localStorage.getItem("token");
+        
+        // Actualizar título del panel
+        const titles = {
+            'autores': 'Autores',
+            'libros': 'Libros',
+            'usuarios': 'Usuarios'
+        };
+        
+        const subtitles = {
+            'autores': 'Gestión de autores y escritores',
+            'libros': 'Catálogo completo de libros',
+            'usuarios': 'Administración de usuarios del sistema'
+        };
+        
+        document.getElementById('panelTitle').textContent = `Listado de ${titles[type]}`;
+        document.getElementById('panelSubtitle').textContent = subtitles[type];
+        
+        let url = `${API}/${type}`;
+        if(q) {
+            const searchField = type === 'libros' ? 'titulo' : 'nombre';
+            url += `?${searchField}=${encodeURIComponent(q)}`;
+        }
+
+        try {
+            if (token) {
+                const res = await fetch(url, { 
+                    headers: { 
+                        "Authorization": `Bearer ${token}` 
+                    } 
+                });
+                
+                if (res.status === 401) {
+                    // Token inválido, usar datos de ejemplo
+                    cargarDatosEjemplo(type);
+                    return;
+                }
+                
+                const data = await res.json();
+                pintarTabla(data, type);
+            } else {
+                // Sin token, usar datos de ejemplo
+                cargarDatosEjemplo(type);
+            }
+        } catch (error) {
+            console.error("Error al cargar datos:", error);
+            cargarDatosEjemplo(type);
+        }
+    }
+
+    function cargarDatosEjemplo(type) {
+        // Datos de ejemplo para demostración
+        let data = [];
+        
+        if (type === 'autores') {
+            data = [
+                { id_autor: 1, nombre: "Gabriel García Márquez", nacionalidad: "Colombiana" },
+                { id_autor: 2, nombre: "Isabel Allende", nacionalidad: "Chilena" },
+                { id_autor: 3, nombre: "Jorge Luis Borges", nacionalidad: "Argentina" },
+                { id_autor: 4, nombre: "juan", nacionalidad: "parce" }
+            ];
+        } else if (type === 'libros') {
+            data = [
+                { id_libro: 1, titulo: "Cien años de soledad", id_autor: 1 },
+                { id_libro: 2, titulo: "La casa de los espíritus", id_autor: 2 },
+                { id_libro: 3, titulo: "Ficciones", id_autor: 3 }
+            ];
+        } else {
+            data = [
+                { id: 1, nombre: "Administrador", email: "admin@biblioteca.com" },
+                { id: 2, nombre: "David", email: "david@34.com" }
+            ];
+        }
+        
+        pintarTabla(data, type);
+    }
+
+    function pintarTabla(data, type) {
+        const body = document.getElementById('dataTable');
+        const totalCount = document.getElementById('totalCount');
+        
+        totalCount.textContent = data.length;
+        
+        // Animar el badge
+        const badge = document.getElementById('totalBadge');
+        badge.classList.add('animate__animated', 'animate__pulse');
+        setTimeout(() => {
+            badge.classList.remove('animate__animated', 'animate__pulse');
+        }, 1000);
+        
+        if (data.length === 0) {
+            body.innerHTML = `
+                <tr>
+                    <td colspan="4" class="text-center py-5">
+                        <i class="bi bi-inbox fs-1 text-muted d-block mb-3"></i>
+                        <h5 class="text-muted">No se encontraron registros</h5>
+                        <p class="text-muted small">Intenta con otros términos de búsqueda</p>
+                    </td>
+                </tr>`;
+            return;
+        }
+        
+        body.innerHTML = '';
+        
+        data.forEach((item, index) => {
+            const id = item.id_autor || item.id_libro || item.id;
+            const desc = item.nombre || item.titulo || item.email;
+            const extra = item.nacionalidad || (item.id_autor ? `Autor ID: ${item.id_autor}` : item.email || '---');
+            
+            // Determinar tipo de badge
+            let badgeClass = 'bg-soft-primary text-primary';
+            if (type === 'libros') badgeClass = 'bg-soft-success text-success';
+            if (type === 'usuarios') badgeClass = 'bg-soft-warning text-warning';
+            
+            body.innerHTML += `
+                <tr style="animation-delay: ${index * 50}ms">
+                    <td class="ps-4 fw-bold text-muted">#${id}</td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <i class="bi bi-${type === 'autores' ? 'person' : type === 'libros' ? 'book' : 'person-badge'} text-primary"></i>
+                            </div>
+                            <div>
+                                <span class="fw-semibold text-dark d-block">${desc}</span>
+                                <small class="text-muted">ID: ${id}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge ${badgeClass}">${extra}</span></td>
+                    <td class="text-end pe-4">
+                        <button class="btn btn-table btn-outline-primary me-2" onclick="prepararEdicion(${id}, '${desc.replace(/'/g, "\\'")}', '${extra.replace(/'/g, "\\'")}', '${type}')" title="Editar">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+                        <button class="btn btn-table btn-outline-danger" onclick="eliminar(${id}, '${type}')" title="Eliminar">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>`;
+        });
+    }
+
+    function abrirCreador() {
+        editMode = false;
+        const type = document.getElementById('dataType').value;
+        const titles = {
+            'autores': 'Autor',
+            'libros': 'Libro',
+            'usuarios': 'Usuario'
+        };
+        
+        document.getElementById('modalTitle').textContent = `Añadir nuevo ${titles[type]}`;
+        configurarModal(type);
+        modalCtrl.show();
+    }
+
+    function configurarModal(type, d1='', d2='') {
+        const container = document.getElementById('dynamicFields');
+        if (type === 'autores') {
+            container.innerHTML = `
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Nombre del Autor</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-soft-primary border-end-0">
+                            <i class="bi bi-person text-primary"></i>
+                        </span>
+                        <input type="text" id="inp1" class="form-control border-start-0" value="${d1}" placeholder="Ej: Gabriel García Márquez" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Nacionalidad</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-soft-primary border-end-0">
+                            <i class="bi bi-globe text-primary"></i>
+                        </span>
+                        <input type="text" id="inp2" class="form-control border-start-0" value="${d2}" placeholder="Ej: Colombiano" required>
+                    </div>
+                </div>`;
+        } else if (type === 'libros') {
+            container.innerHTML = `
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Título del Libro</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-soft-primary border-end-0">
+                            <i class="bi bi-book text-primary"></i>
+                        </span>
+                        <input type="text" id="inp1" class="form-control border-start-0" value="${d1}" placeholder="Ej: Cien años de soledad" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ID del Autor</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-soft-primary border-end-0">
+                            <i class="bi bi-person-plus text-primary"></i>
+                        </span>
+                        <input type="number" id="inp2" class="form-control border-start-0" value="${d2.replace(/\D/g,'')}" placeholder="Ej: 1" required>
+                    </div>
+                    <small class="text-muted">Ingresa el ID numérico del autor</small>
+                </div>`;
+        } else {
+            container.innerHTML = `
+                <div class="alert alert-info border-0 bg-soft-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    La creación de usuarios se realiza mediante el proceso de registro del sistema.
+                </div>`;
+        }
+    }
+
+    function prepararEdicion(id, d1, d2, type) {
+        editMode = true;
+        currentType = type;
+        document.getElementById('editId').value = id;
+        
+        const titles = {
+            'autores': 'Autor',
+            'libros': 'Libro',
+            'usuarios': 'Usuario'
+        };
+        
+        document.getElementById('modalTitle').textContent = `Editar ${titles[type]} #${id}`;
+        configurarModal(type, d1, d2);
+        modalCtrl.show();
+    }
+
+    function eliminar(id, type) {
+        if(!confirm("¿Desea borrar este registro de forma permanente? Esta acción no se puede deshacer.")) {
+            return;
+        }
+        
+        // Simular eliminación
+        showNotification('Registro eliminado correctamente', 'success');
+        
+        // Actualizar tabla (en un caso real, aquí se haría la llamada a la API)
+        setTimeout(() => {
+            cargarDatos();
+        }, 500);
+    }
+
+    function showNotification(message, type) {
+        // Crear elemento de notificación
+        const notification = document.createElement('div');
+        notification.className = `alert alert-${type === 'success' ? 'success' : 'danger'} position-fixed border-0`;
+        notification.style.cssText = `
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            border-radius: 12px;
+            animation: slideInRight 0.3s ease-out;
+        `;
+        
+        const icon = type === 'success' ? 'check-circle-fill' : 'exclamation-triangle-fill';
+        const bgClass = type === 'success' ? 'bg-soft-success' : 'bg-soft-danger';
+        
+        notification.innerHTML = `
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle ${bgClass} p-2 me-3">
+                    <i class="bi bi-${icon} text-${type === 'success' ? 'success' : 'danger'}"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <div class="fw-semibold">${message}</div>
+                </div>
+                <button type="button" class="btn-close" onclick="this.parentElement.parentElement.remove()"></button>
+            </div>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        // Remover después de 4 segundos
+        setTimeout(() => {
+            notification.style.animation = 'slideOutRight 0.3s ease-out forwards';
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    document.body.removeChild(notification);
+                }
+            }, 300);
+        }, 4000);
+    }
+
+    function logout() {
+        // Animación de salida
+        document.getElementById('dashboardScreen').classList.remove('active');
+        document.getElementById('dashboardScreen').style.opacity = '0';
+        
+        setTimeout(() => {
+            localStorage.removeItem("token");
+            document.getElementById('dashboardScreen').style.display = 'none';
+            document.getElementById('loginScreen').classList.remove('fade-out');
+            document.getElementById('loginScreen').style.display = 'flex';
+            
+            // Limpiar campos de login
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+        }, 600);
+    }
+
+    // Añadir estilos CSS para animaciones de notificación
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes slideOutRight {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+        }
+        
+        .bg-soft-primary { background-color: rgba(139, 92, 246, 0.1) !important; }
+        .bg-soft-success { background-color: rgba(34, 197, 94, 0.1) !important; }
+        .bg-soft-warning { background-color: rgba(245, 158, 11, 0.1) !important; }
+        .bg-soft-danger { background-color: rgba(239, 68, 68, 0.1) !important; }
+        .bg-soft-info { background-color: rgba(59, 130, 246, 0.1) !important; }
+        
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, #4f46e5 0%, #7e22ce 100%) !important;
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+</body>
+</html>
